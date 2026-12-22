@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<meta name="build" content="306383d29976">
+<title>X-ray Lab · Kitefin Imaging</title>
+<meta name="description" content="X-ray Lab: test a chest X-ray AI, find the shortcut it learned, retrain it and check it on 300 new X-rays. Starter School's Shortcut Challenge.">
+<style>
+html,body{margin:0;background:#e6eef5}
+.xl-root{--ff:"Inter","Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;--ink:#0f2438;--mut:#5b7186;--line:#cfe0ee;--glow:#eef7ff;--box:#f7fbff;--blue:#1b6fd6;--pn:#c2410c;--ok:#0f7a4a;
+  container-type:inline-size;font-family:var(--ff);color:var(--ink);background:#e6eef5;min-height:100vh;font-size:15px;line-height:1.45}
+.xl-root *{box-sizing:border-box}
+.xl-head{display:flex;align-items:center;gap:18px;padding:12px 22px;background:#0f2438;color:#fff}
+.xl-brand b{font-size:20px;letter-spacing:.2px;margin-right:10px}.xl-brand span{color:#9cc3e6;font-size:14px}
+.xl-mode{display:flex;gap:6px;margin-left:auto}.xl-mode .xl-btn{background:#1e3a56;color:#dbe9f6;border-color:#2c4d6e}.xl-mode .xl-btn.xl-on{background:#fff;color:#0f2438}
+.xl-reset{display:flex;gap:8px;align-items:center;font-size:13px;color:#dbe9f6}
+.xl-btn{font:600 14px/1 var(--ff);padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.xl-btn:hover,.xl-btn[data-hover]{border-color:var(--blue);box-shadow:0 0 0 3px #1b6fd626}
+.xl-btn[data-press]{transform:translateY(1px);filter:brightness(.92)}
+.xl-primary{background:var(--blue);color:#fff;border-color:var(--blue)}.xl-armed{background:#b45309;border-color:#b45309}
+.xl-small{padding:6px 10px;font-size:13px}.xl-danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
+.xl-btn.xl-on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.xl-banner{margin:12px 22px 0;padding:10px 14px;border-radius:8px;background:#dbeafe;color:#1e3a8a;font-weight:600}
+.xl-banner.xl-prac{background:#fef3c7;color:#78350f}.xl-banner.xl-pn{background:#ffedd5;color:#7c2d12}
+.xl-ai{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between;margin:12px 22px 0;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.xl-ai-l{display:flex;gap:10px;align-items:center}.xl-k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.xl-ai-name{font-size:17px}.xl-ai-r{display:flex;gap:22px;flex-wrap:wrap;color:var(--mut)}.xl-ai-r b{color:var(--ink)}.xl-own b{font-size:17px}
+.xl-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 22px 0}
+.xl-main{padding:12px 22px 22px}
+.xl-pane{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.xl-pane h2{margin:0 0 6px;font-size:20px}.xl-pane h3{margin:18px 0 8px;font-size:16px;display:flex;gap:10px;align-items:center}
+.xl-lead{margin:0 0 14px;color:var(--mut);max-width:780px}
+.xl-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.xl-box{background:radial-gradient(ellipse at center,#ffffff 0%,var(--glow) 60%,#dcecfb 100%);border:1px solid #c9def2;border-radius:10px;padding:16px;box-shadow:inset 0 0 40px #c7e2ff}
+.xl-blank{min-height:300px;display:grid;place-items:center;color:var(--mut)}
+.xl-film{position:relative;display:inline-block;line-height:0;background:#000;border-radius:3px;overflow:hidden;box-shadow:0 2px 10px #0003}
+.xl-film img{display:block}.xl-film-m img{width:100%;max-width:360px;height:auto}.xl-film-s img{width:100%;height:auto}
+.xl-lb .xl-box{text-align:center}.xl-lb .xl-film-m{width:min(360px,100%)}
+.xl-cover{position:absolute;background:#000}
+.xl-dark{position:absolute;inset:0;background:#000;opacity:.35}.xl-bright{position:absolute;inset:0;background:#fff;opacity:.35}
+.xl-crop{position:absolute;border:2px dashed #38bdf8;box-shadow:0 0 0 999px #0f243866}
+.xl-filters{display:flex;flex-wrap:wrap;gap:10px 14px;margin-bottom:10px}
+.xl-filters label,.xl-inline{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.xl-sel{font:500 14px var(--ff);padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);min-width:120px;display:inline-flex;justify-content:space-between;gap:10px;text-transform:none;letter-spacing:0}
+.xl-sel i{font-style:normal;color:var(--mut)}span.xl-sel[data-hover]{border-color:var(--blue);box-shadow:0 0 0 3px #1b6fd626}
+.xl-shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;background:#0f2438;padding:8px;border-radius:8px}
+.xl-thumb{padding:0;border:2px solid transparent;border-radius:4px;background:#000;cursor:pointer;line-height:0;position:relative}.xl-thumb img{width:100%;aspect-ratio:1;object-fit:cover}
+.xl-thumb.xl-on{border-color:#38bdf8}.xl-thumb[data-hover]{border-color:#93c5fd}
+.xl-hint{font-size:13px;color:var(--mut);margin:8px 0 0}.xl-empty{color:var(--mut);font-size:14px;margin:6px 0}
+.xl-tags{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.xl-m-practice .xl-tags{grid-template-columns:repeat(3,minmax(0,1fr))}
+.xl-tags li{background:#f1f6fb;border-radius:7px;padding:6px 8px;display:flex;flex-direction:column}.xl-tags span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.xl-dx-pneumonia{color:var(--pn)}.xl-dx-healthy{color:var(--ok)}
+.xl-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:12px 0}
+.xl-answer{display:flex;align-items:baseline;gap:12px;padding:12px 16px;border-radius:10px;margin-top:6px}
+.xl-answer span{color:var(--mut)}.xl-answer b{font-size:24px}.xl-answer em{font-style:normal;font-weight:600}
+.xl-answer.xl-pn{background:#fff1e8}.xl-answer.xl-pn b{color:var(--pn)}.xl-answer.xl-ok{background:#e8f7ef}.xl-answer.xl-ok b{color:var(--ok)}
+.xl-pn{color:var(--pn)}.xl-ok{color:var(--ok)}
+.xl-trial{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.xl-tfig{margin:0;display:flex;flex-direction:column;gap:6px}.xl-tfig .xl-film{width:100%}
+.xl-tfig figcaption{display:flex;flex-direction:column;font-size:13px;line-height:1.3}.xl-tfig figcaption span{color:var(--mut)}.xl-tfig em{font-style:normal;font-weight:700}.xl-wait{color:var(--mut)}
+.xl-sum{margin:0;font-size:16px}
+.xl-count{color:var(--mut);font-size:14px;align-self:center}
+.xl-result{display:flex;align-items:center;gap:18px;padding:12px 16px;background:#f1f6fb;border-radius:10px;margin:8px 0}
+.xl-big{display:flex;flex-direction:column;align-items:center;min-width:120px}.xl-big b{font-size:40px;line-height:1}.xl-big span{font-size:13px;color:var(--mut)}
+.xl-result p{margin:0}
+.xl-strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;background:#0f2438;padding:6px;border-radius:8px}
+.xl-sfig{margin:0;position:relative}.xl-sfig .xl-film{width:100%}.xl-sfig em{position:absolute;right:2px;bottom:2px;font:700 11px/1 var(--ff);padding:2px 4px;border-radius:3px;background:#fff}
+.xl-log{width:100%;border-collapse:collapse;font-size:14px}.xl-log th{text-align:left;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:6px}.xl-log td{border-bottom:1px solid #eef3f8;padding:6px}
+.xl-rt{width:100%;border-collapse:collapse;font-size:14px}.xl-rt th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);padding:6px}
+.xl-rt td{border-bottom:1px solid #eef3f8;padding:5px 6px}.xl-r{text-align:right}.xl-muted{color:var(--mut)}
+.xl-use{display:flex;gap:6px;align-items:center}
+.xl-num{width:84px;font:600 14px var(--ff);padding:6px 8px;border:1px solid var(--line);border-radius:6px;text-align:right;display:inline-block}
+span.xl-num[data-hover]{border-color:var(--blue);box-shadow:0 0 0 3px #1b6fd626}
+.xl-check{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;align-self:center}
+.xl-cb{width:20px;height:20px;border:2px solid var(--blue);border-radius:4px;display:inline-grid;place-items:center;font-size:14px;color:#fff}.xl-cb-on{background:var(--blue)}
+.xl-msg{background:#e8f1fb;border-radius:8px;padding:10px 14px;margin:10px 0 0}
+.xl-card{max-width:680px;border:2px solid #0f2438;border-radius:12px;overflow:hidden;margin-top:12px;background:#fff}
+.xl-card-h{display:flex;justify-content:space-between;background:#0f2438;color:#fff;padding:10px 16px;font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+.xl-card-ai{margin:10px 16px 0;color:var(--mut)}
+.xl-card-n{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 16px}.xl-card-n div{display:flex;flex-direction:column}
+.xl-card-n b{font-size:28px}.xl-card-n span{color:var(--mut)}.xl-card-n em{font-style:normal;font-weight:700;font-size:13px;margin-top:4px}
+.xl-card-s{margin:0 16px;font-size:13px;color:var(--mut)}.xl-card-v{margin:10px 16px 14px;font-weight:800;font-size:18px}
+.xl-tries{display:flex;gap:6px;margin:8px 0}
+.xl-note{width:100%;min-height:120px;font:15px/1.5 var(--ff);padding:10px 12px;border:1px solid var(--line);border-radius:8px;display:block;white-space:pre-wrap}
+.xl-share{margin-top:14px;padding:12px 14px;background:#f1f6fb;border-radius:10px}.xl-share p{margin:0 0 8px}
+.xl-linkrow{display:flex;gap:10px;align-items:center}.xl-linkrow code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px}
+.xl-quote{margin:0;padding:10px 14px;border-left:4px solid var(--blue);background:#f1f6fb;white-space:pre-wrap}
+.xl-load{font-size:18px;color:var(--mut)}
+.xl-foot{padding:6px 22px 22px;font-size:12px;color:var(--mut)}.xl-foot p{margin:6px 0;max-width:1100px}.xl-foot b{color:var(--ink)}.xl-foot a{color:var(--blue)}
+@container (max-width:980px){.xl-two{grid-template-columns:1fr}.xl-trial{grid-template-columns:repeat(3,minmax(0,1fr))}.xl-strip{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@container (max-width:640px){.xl-trial{grid-template-columns:repeat(2,minmax(0,1fr))}.xl-shelf{grid-template-columns:repeat(4,minmax(0,1fr))}.xl-tags{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .xl-rt{font-size:12px}.xl-num{width:64px}.xl-head{flex-wrap:wrap}.xl-card-n{grid-template-columns:1fr}}
+.xl-tfig .xl-film{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}.xl-tfig .xl-film img{max-width:100%;max-height:100%;width:auto;height:auto}
+.xl-card-jump{display:flex;align-items:baseline;gap:10px;margin:4px 16px 8px;padding:10px 12px;background:#f1f6fb;border-radius:8px}.xl-card-jump span{color:var(--mut);font-size:13px}.xl-card-jump b{font-size:32px}.xl-card-jump i{font-style:normal;font-size:20px;color:var(--blue)}.xl-card-jump small{color:var(--mut);margin-left:auto}
+.xl-tr{margin:4px 16px 8px;padding:8px 10px;background:#0f2438;border-radius:8px;color:#dbe9f6}.xl-tr p{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#9cc3e6}
+.xl-tr-row{display:grid;grid-template-columns:84px repeat(10,minmax(0,1fr)) 92px;gap:4px;align-items:center;margin:3px 0}.xl-tr-row>span{font-size:12px;color:#dbe9f6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xl-tr-row>b{font-size:12px;text-align:right}
+.xl-tr-f{margin:0;position:relative;border:2px solid transparent;border-radius:3px}.xl-tr-f .xl-film{width:100%}.xl-tr-f em{position:absolute;right:1px;bottom:1px;font:700 10px/1 var(--ff);padding:1px 3px;border-radius:2px;background:#fff;color:var(--ink)}.xl-tr-ok{border-color:#22c55e}.xl-tr-bad{border-color:#f97316}
+.xl-num-tag{position:absolute;left:2px;top:2px;font:700 11px/1 var(--ff);background:#0f2438cc;color:#fff;padding:2px 4px;border-radius:3px}.xl-warn{color:#b45309}
+
+.xl-tfig{cursor:pointer}.xl-hint{margin:8px 0 0;font-size:13px;color:var(--mut)}
+.xl-tzoom{display:flex;gap:20px;align-items:flex-start;margin-top:12px;text-align:left}.xl-tzoom .xl-film-m{width:min(420px,60%)}.xl-tzoom .xl-film-m img{max-width:420px}.xl-tzcap{display:flex;flex-direction:column;gap:8px;font-size:16px}.xl-tzcap em{font-style:normal;font-weight:700}
+.xl-tfig .xl-film img{width:100%;height:100%;max-width:none;object-fit:contain}
+/* V2 (Dec 20, 2026: Astra's V1 review) */
+.xl-msg-err{background:#fff1e8;color:#7c2d12}.xl-msg-ok{background:#e8f7ef;color:#064e3b}
+.xl-answer small{color:var(--mut);font-size:12px;margin-left:auto}
+.xl-draft{margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mut)}
+.xl-ask{font-size:13px;font-weight:600;color:#b91c1c}.xl-loghint{margin:0 0 8px}
+.xl-logshow{margin:0 0 8px}
+.xl-card-mix{margin:2px 16px 6px;padding:8px 12px;background:#f1f6fb;border-radius:8px;display:flex;flex-direction:column;gap:2px;font-size:13px}.xl-card-mix b{font-size:13px}.xl-card-mix small{color:var(--mut)}
+.xl-card-fp{margin:0 16px 6px;font-size:13px;color:var(--mut)}.xl-card-fp b{color:var(--ink)}
+.xl-card-b{margin:0 16px 8px;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mut)}.xl-card-b b{color:var(--ink)}.xl-card-b em{font-style:normal;font-weight:700}
+.xl-armb .xl-card-b{margin:0 0 8px}
+.xl-linkin{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.xl-notecount{margin:4px 0 8px}
+.xl-tr-key{text-transform:none;letter-spacing:0;color:#9cc3e6;font-weight:400}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* X-ray Lab model: picks training pictures from a recipe, trains the last layer
+   (L2 logistic regression, Newton steps), and scores. Only + - * / and Math.round/abs/floor
+   are used, so every browser and Node get the same numbers. */
+(function (root) {
+  'use strict';
+  var LN2_HI = 0.6931471803691238, LN2_LO = 1.9082149292705877e-10;
+  var POW2 = (function () { var t = {}, v = 1; for (var k = 0; k <= 1100; k++) { t[k] = v; v = v * 2; } v = 1; for (k = 0; k >= -1100; k--) { t[k] = v; v = v / 2; } return t; })();
+  function dexp(x) {                         // deterministic e^x
+    if (x > 700) x = 700; if (x < -700) x = -700;
+    var k = Math.round(x / 0.6931471805599453);
+    var r = (x - k * LN2_HI) - k * LN2_LO;   // |r| <= 0.35
+    var s = 1, t = 1;
+    for (var i = 1; i <= 16; i++) { t = t * r / i; s = s + t; }
+    return s * POW2[k];
+  }
+  function sigm(z) { return z >= 0 ? 1 / (1 + dexp(-z)) : (function (e) { return e / (1 + e); })(dexp(z)); }
+  var LAMBDA = 3.3, ITERS = 14;
+  // crop models see the cropped version of every edit
+  var CROPMAP = { none: 'crop', cTL: 'crop', cTR: 'crop', cBL: 'crop', cBR: 'crop', cEdges: 'crop', cLungs: 'crop_cLungs', dark: 'crop_dark', bright: 'crop_bright' };
+  function variantFor(edit, crop) { return crop ? CROPMAP[edit || 'none'] : (edit || 'none'); }
+  function XM(meta) {
+    this.meta = meta; this.D = meta.dim; this.SC = meta.scale;
+    this.vidx = {}; for (var i = 0; i < meta.variants.length; i++) this.vidx[meta.variants[i]] = i;
+    this.feat = {};                         // variant index -> Int8Array (N*D)
+    this.hidden = null;                     // Int8Array (300*D) plain, then 300*D crop
+    this.byGroup = {};
+    for (i = 0; i < meta.pics.length; i++) { var p = meta.pics[i]; (this.byGroup[p.g] = this.byGroup[p.g] || [])[p.k] = i; }
+    this.gmeta = {}; for (i = 0; i < meta.groups.length; i++) this.gmeta[meta.groups[i].id] = meta.groups[i];
+  }
+  XM.prototype.setFeat = function (vi, arr) { this.feat[vi] = arr; };
+  XM.prototype.setHidden = function (arr) { this.hidden = arr; };
+  XM.prototype.row = function (vi, i, out) { var a = this.feat[vi], D = this.D, o = i * D; for (var d = 0; d < D; d++) out[d] = a[o + d] / this.SC; return out; };
+  // recipe: {counts:{gid:n}, crop:bool}. Picks the first n pictures of each group.
+  // Every 5th picked picture (k % 5 == 4) is kept out of training: those are the AI's own test pictures.
+  XM.prototype.pick = function (recipe) {
+    var tr = [], te = [], gs = this.meta.groups;
+    for (var g = 0; g < gs.length; g++) {
+      var n = Math.max(0, Math.min(gs[g].n, Math.floor(recipe.counts[gs[g].id] || 0)));
+      var ids = this.byGroup[gs[g].id];
+      for (var k = 0; k < n; k++) (k % 5 === 4 ? te : tr).push(ids[k]);
+    }
+    return { train: tr, test: te };
+  };
+  XM.prototype.train = function (recipe) {
+    var D = this.D, P = D + 1, sel = this.pick(recipe), idx = sel.train, n = idx.length;
+    var vi = this.vidx[recipe.crop ? 'crop' : 'none'];
+    var w = new Float64Array(P);
+    if (n === 0) return { w: w, crop: !!recipe.crop, n: 0, ownTest: null, sel: sel, npos: 0 };
+    var X = new Float64Array(n * P), y = new Float64Array(n), r = new Float64Array(D), npos = 0;
+    for (var i = 0; i < n; i++) {
+      this.row(vi, idx[i], r);
+      for (var d = 0; d < D; d++) X[i * P + d] = r[d];
+      X[i * P + D] = 1; y[i] = this.meta.pics[idx[i]].dx === 'pneumonia' ? 1 : 0; npos += y[i];
+    }
+    var H = new Float64Array(P * P), gr = new Float64Array(P), pr = new Float64Array(n);
+    for (var it = 0; it < ITERS; it++) {
+      for (i = 0; i < P * P; i++) H[i] = 0; for (i = 0; i < P; i++) gr[i] = 0;
+      for (i = 0; i < n; i++) {
+        var z = 0, o = i * P; for (d = 0; d < P; d++) z += X[o + d] * w[d];
+        var p = sigm(z), e = p - y[i], s = p * (1 - p); if (s < 1e-9) s = 1e-9;
+        for (d = 0; d < P; d++) { var xd = X[o + d]; gr[d] += e * xd; var sx = s * xd, ho = d * P; for (var c = 0; c <= d; c++) H[ho + c] += sx * X[o + c]; }
+      }
+      for (d = 0; d < D; d++) { gr[d] += LAMBDA * w[d]; H[d * P + d] += LAMBDA; }
+      H[D * P + D] += 1e-6;
+      for (d = 0; d < P; d++) for (c = 0; c < d; c++) H[c * P + d] = H[d * P + c];
+      var step = solve(H, gr, P);
+      for (d = 0; d < P; d++) w[d] -= step[d];
+    }
+    var m = { w: w, crop: !!recipe.crop, n: n, npos: npos, sel: sel };
+    m.ownTest = sel.test.length ? this.scoreIdx(m, sel.test) : null;
+    return m;
+  };
+  function solve(A0, b0, P) {                // Gaussian elimination with partial pivoting
+    var A = new Float64Array(A0), b = new Float64Array(b0), i, j, k;
+    for (k = 0; k < P; k++) {
+      var piv = k, best = Math.abs(A[k * P + k]);
+      for (i = k + 1; i < P; i++) { var v = Math.abs(A[i * P + k]); if (v > best) { best = v; piv = i; } }
+      if (piv !== k) { for (j = 0; j < P; j++) { var t = A[k * P + j]; A[k * P + j] = A[piv * P + j]; A[piv * P + j] = t; } t = b[k]; b[k] = b[piv]; b[piv] = t; }
+      var akk = A[k * P + k];
+      for (i = k + 1; i < P; i++) { var f = A[i * P + k] / akk; if (f === 0) continue; for (j = k; j < P; j++) A[i * P + j] -= f * A[k * P + j]; b[i] -= f * b[k]; }
+    }
+    var x = new Float64Array(P);
+    for (i = P - 1; i >= 0; i--) { var s = b[i]; for (j = i + 1; j < P; j++) s -= A[i * P + j] * x[j]; x[i] = s / A[i * P + i]; }
+    return x;
+  }
+  XM.prototype.probRow = function (m, arr, off) {
+    var D = this.D, z = m.w[D]; for (var d = 0; d < D; d++) z += (arr[off + d] / this.SC) * m.w[d];
+    return sigm(z);
+  };
+  XM.prototype.prob = function (m, i, edit) {    // chance the AI says pneumonia for picture i under an edit
+    var vi = this.vidx[variantFor(edit, m.crop)];
+    if (!this.feat[vi]) throw new Error('features not loaded: ' + vi);
+    return this.probRow(m, this.feat[vi], i * this.D);
+  };
+  XM.prototype.scoreIdx = function (m, ids, edit) {
+    var right = 0; for (var i = 0; i < ids.length; i++) { var pn = this.prob(m, ids[i], edit) >= 0.5; if (pn === (this.meta.pics[ids[i]].dx === 'pneumonia')) right++; }
+    return { right: right, total: ids.length, pct: Math.round(1000 * right / ids.length) / 10 };
+  };
+  // group test: share of pictures in the group the AI calls pneumonia
+  XM.prototype.groupTest = function (m, ids, edit) {
+    var c = 0; for (var i = 0; i < ids.length; i++) if (this.prob(m, ids[i], edit) >= 0.5) c++;
+    return { called: c, total: ids.length, pct: ids.length ? Math.round(100 * c / ids.length) : 0 };
+  };
+  // the checker: 300 hidden X-rays
+  XM.prototype.check = function (m) {
+    var H = this.meta.hidden, D = this.D, off = m.crop ? H.length * D : 0, right = 0, pos = 0, caught = 0, fp = 0, fpA = 0, fpB = 0;
+    for (var j = 0; j < H.length; j++) {
+      var pn = this.probRow(m, this.hidden, off + j * D) >= 0.5, isP = H[j].dx === 'pneumonia';
+      if (pn === isP) right++; if (isP) { pos++; if (pn) caught++; } else if (pn) { fp++; if (H[j].hosp === 'A') fpA++; else fpB++; }
+    }
+    // fpA / fpB (V2): healthy X-rays called pneumonia, by hospital (the card shows them)
+    return { right: right, total: H.length, pct: Math.round(1000 * right / H.length) / 10, caught: caught, pneumonias: pos, falseAlarms: fp, fpA: fpA, fpB: fpB };
+  };
+  XM.prototype.checkGroups = function (m) {      // staff only: results per hidden group
+    var H = this.meta.hidden, D = this.D, off = m.crop ? H.length * D : 0, out = {};
+    for (var j = 0; j < H.length; j++) {
+      var k = H[j].hosp + '-' + H[j].age + '-' + H[j].view + '-' + H[j].dx, pn = this.probRow(m, this.hidden, off + j * D) >= 0.5;
+      out[k] = out[k] || { n: 0, pna: 0 }; out[k].n++; if (pn) out[k].pna++;
+    }
+    return out;
+  };
+  XM.dexp = dexp; XM.sigm = sigm; XM.variantFor = variantFor;
+  root.XM = XM;
+  if (typeof module !== 'undefined' && module.exports) module.exports = XM;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+/* X-ray Lab · Kitefin Imaging. One page, no server, no sign-in. The mission videos draw this same view.
+     XL.init()             -> a fresh state
+     XL.reduce(state, a)   -> the next state. Pure. Results (scores, answers) arrive inside the action.
+     XL.view(state, opts)  -> the page's HTML. Pure. opts.mode 'video' draws inputs as text; opts.hover / opts.press light a control by data-k.
+     XL.mount(el)          -> the live page (data loading, training, localStorage, the #s= share link)
+   Needs model.js (XM). Data: data/meta.json, data/f_<variant>.bin (int8 features), data/hidden.bin, data/img/<i>{s,m}.jpg. */
+(function (G) {
+  'use strict';
+  const KEY = 'xray-lab-v1', TRIES = 3, NOTE_MAX = 900, LOG_MAX = 1000, RULES = 3;
+  const BASE = 'https://diveej.github.io/kitefin-xray-lab/';
+  const TARGET = { right: 270, caught: 85 };          // of 300 X-rays, of 100 pneumonias
+  // V2 (Astra's V1 review): the 300's 100 pneumonias all come from Hospital A, so before a try the Lab checks the pneumonia side at Hospital B on the Lab's own
+  // X-rays: same hospital, same age, same view (adults, AP), only the label changes. A gap under BCHECK.gap points = the AI can't tell them apart there.
+  const BCHECK = { gap: 15, pn: 'B-ad-AP-pn', ok: 'B-ad-AP-ok', what: 'Hospital B · Adult · AP' };
+  const HIDDEN_MIX = { A: { pn: 100, ok: 100 }, B: { pn: 0, ok: 100 } };   // asserted against data/meta.json by tools/v2_lab_tests.cjs
+  const EDITS = [['none', 'No change'], ['cTL', 'Cover the top-left corner'], ['cTR', 'Cover the top-right corner'], ['cBL', 'Cover the bottom-left corner'],
+    ['cBR', 'Cover the bottom-right corner'], ['cLungs', 'Cover the lungs'], ['cEdges', 'Cover the edges'], ['dark', 'Make it darker'], ['bright', 'Make it brighter']];
+  const EDIT_NAME = Object.fromEntries(EDITS);
+  const COVER_BOX = { cTL: [0, 0, 25, 25], cTR: [75, 0, 100, 25], cBL: [0, 75, 25, 100], cBR: [75, 75, 100, 100], cLungs: [14, 14, 86, 80] };
+  const CROP_BOX = [14, 10, 86, 86];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => Number(n).toLocaleString('en-US');
+  const pct1 = (a, b) => b ? (Math.round(1000 * a / b) / 10).toFixed(1) + '%' : '0%';
+
+  /* ---------- what each picture is ---------- */
+  const MINE_F = [['hosp', 'Hospital', [['A', 'Hospital A'], ['B', 'Hospital B']]], ['age', 'Age group', [['child', 'Child'], ['adult', 'Adult']]],
+    ['view', 'View', [['AP', 'AP'], ['PA', 'PA']]], ['dx', 'Picture label', [['pneumonia', 'Pneumonia'], ['healthy', 'Healthy']]]];
+  const PRAC_F = [['tag', 'R tag', [['yes', 'Has R tag'], ['no', 'No R tag']]], ['bright', 'Brightness', [['yes', 'Bright'], ['no', 'Normal']]],
+    ['dx', 'Picture label', [['pneumonia', 'Pneumonia'], ['healthy', 'Healthy']]]];
+  const FIELDS = mode => mode === 'practice' ? PRAC_F : MINE_F;
+  function tagOf(p, f) {
+    if (f === 'tag') return p.corner && p.corner !== 'none' ? 'yes' : 'no';
+    if (f === 'bright') return p.bright ? 'yes' : 'no';
+    return p[f];
+  }
+  const label = (mode, f, v) => { const F = FIELDS(mode).find(x => x[0] === f); const o = F && F[2].find(x => x[0] === v); return o ? o[1] : v; };
+  const filterText = (mode, flt) => {
+    const parts = FIELDS(mode).filter(([f]) => flt[f] && flt[f] !== 'any').map(([f]) => label(mode, f, flt[f]));
+    return parts.length ? parts.join(' · ') : (mode === 'practice' ? 'All practice X-rays' : 'All X-rays in the Lab');
+  };
+  const inMode = (mode, p) => mode === 'practice' ? p.hosp === 'P' : (p.hosp === 'A' || p.hosp === 'B') && p.g !== 'M1';
+  const matches = (mode, p, flt) => inMode(mode, p) && FIELDS(mode).every(([f]) => !flt[f] || flt[f] === 'any' || tagOf(p, f) === flt[f]);
+
+  /* ---------- recipes (a training set) ---------- */
+  const mineGroups = meta => meta.groups.filter(g => g.hosp === 'A' || g.hosp === 'B');
+  const pracGroups = meta => meta.groups.filter(g => g.hosp === 'P');
+  const groupsOf = (meta, mode) => mode === 'practice' ? pracGroups(meta) : mineGroups(meta);
+  const starterRecipe = (meta, mode) => ({ counts: Object.fromEntries(groupsOf(meta, mode).map(g => [g.id, g.starter])), crop: false });
+  const recipeKey = r => JSON.stringify([Object.keys(r.counts).sort().map(k => [k, r.counts[k]]), !!r.crop]);
+  const total = (r) => Object.values(r.counts).reduce((a, b) => a + (b || 0), 0);
+  // the model keeps every 5th picked X-ray of each row as an own-test picture (model.js pick): floor(n/5) per row
+  const testN = r => Object.values(r.counts).reduce((a, n) => a + Math.floor((n || 0) / 5), 0);
+  const trainN = r => total(r) - testN(r);
+
+  /* ---------- state ---------- */
+  function side(meta, mode) {
+    const st = starterRecipe(meta, mode);
+    return { vers: [{ name: mode === 'practice' ? 'Practice AI' : 'Starter AI', recipe: st, own: null }], cur: 0, draft: JSON.parse(JSON.stringify(st)),
+      flt: {}, edit: 'none', gedit: 'none', one: null, oneRes: null, shelf: {}, group: null, log: [], logShow: 'all', clearAsk: false, built: 0 };
+  }
+  function init(meta) {
+    return { v: 1, mode: 'mine', tab: 'trial', mine: side(meta, 'mine'), practice: side(meta, 'practice'),
+      trial: null, tries: [], pcheck: [], notes: {}, pickTry: null, armed: false, copied: null, msg: null, confirmReset: false, shared: null, loading: null, tz: null };
+  }
+  const S = s => s[s.mode];
+  const curAI = s => S(s).vers[S(s).cur];
+  function setSide(s, patch) { return { ...s, [s.mode]: { ...S(s), ...patch } }; }
+  // the try a student is sharing, and the note saved with that try (V2: one note per try)
+  const pickedTry = s => (s.tries || []).find(x => x.n === s.pickTry) || (s.tries || [])[(s.tries || []).length - 1] || null;
+  // V3 (Astra's V2 review, should fix 5): a try saved by an earlier Lab that fails today's checks is marked inel on load; it doesn't count as one of the 3
+  const counted = s => (s.tries || []).filter(x => !x.inel);
+  // The number a student sees (Astra's step 8 recheck, should fix 5): only tries that count get one, 1 to 3, the same on the card, in tab 6, in the link and
+  // in tools/check_link.cjs. x.n stays the try's own key in the history (its note hangs on it) and is never shown. An old try that doesn't count has no number.
+  const tryNo = (s, t) => counted(s).findIndex(x => x.n === t.n) + 1;
+  const oldTag = (s, t) => { const old = (s.tries || []).filter(x => x.inel); return old.length > 1 ? ' ' + String.fromCharCode(65 + old.findIndex(x => x.n === t.n)) : ''; };
+  const tryName = (s, t) => t.inel ? `old try${oldTag(s, t)}` : `try ${tryNo(s, t)}`;
+  const theTry = (s, t) => t.inel && !oldTag(s, t) ? 'the old try' : tryName(s, t);
+  const cap = x => x[0].toUpperCase() + x.slice(1);
+  const noteKey = s => { const t = pickedTry(s); return t ? t.n : 0; };
+  const noteOf = s => (s.notes && s.notes[noteKey(s)]) || '';
+  // what a group test or a single test was run on: a result that comes back for older settings is logged under its own labels and never shown as the current one
+  const groupKey = s => JSON.stringify([s.mode, curAI(s).name, FIELDS(s.mode).map(([f]) => S(s).flt[f] || 'any'), S(s).gedit || 'none']);
+  const oneKey = s => JSON.stringify([s.mode, curAI(s).name, S(s).one, S(s).edit || 'none']);
+  const msgFor = (s, text, kind) => ({ tab: s.tab, kind: kind || 'err', text });
+
+  function reduce(s, a) {
+    switch (a.type) {
+      case 'mode': return { ...s, mode: a.mode, tab: a.mode === 'practice' ? (['one', 'group', 'retrain'].includes(s.tab) ? s.tab : 'one') : (s.tab === 'pcheck' ? 'check' : s.tab), msg: null, armed: false };
+      case 'tab': return { ...s, tab: a.tab, msg: null, armed: false };
+      case 'flt': return setSide(s, { flt: { ...S(s).flt, [a.f]: a.v }, group: null });
+      case 'edit': return setSide(s, { edit: a.v, oneRes: null });
+      case 'gedit': return setSide(s, { gedit: a.v, group: null });
+      case 'pick': return setSide(s, { one: a.i, oneRes: null });
+      case 'oneRes': return !a.res.key || a.res.key === oneKey(s) ? { ...setSide(s, { oneRes: a.res }), msg: null } : s;
+      case 'groupRes': {
+        const r = a.res, sd = S(s), cur = !r.key || r.key === groupKey(s);
+        const row = { ai: r.ai || curAI(s).name, what: r.what || filterText(s.mode, sd.flt), edit: r.edit || sd.gedit || 'none', called: r.called, total: r.total, pct: r.pct };
+        let log = [row, ...sd.log];
+        if (log.length > LOG_MAX) { const base = sd.vers[0].name; let j = log.length - 1; while (j > 0 && log[j].ai === base) j--; log.splice(j > 0 ? j : log.length - 1, 1); }
+        return { ...setSide(s, { group: cur ? r : sd.group, log, clearAsk: false }), msg: cur ? null : s.msg };
+      }
+      case 'logShow': return setSide(s, { logShow: a.v });
+      case 'clearAsk': return setSide(s, { clearAsk: true });
+      case 'clearLog': return setSide(s, { log: [], clearAsk: false, logShow: 'all' });
+      case 'clearKeep': return setSide(s, { clearAsk: false });
+      case 'count': {
+        const d = S(s).draft, v = Math.floor(Number(a.v) || 0), c = Math.max(0, Math.min(a.max, v));
+        const msg = v > a.max ? msgFor(s, `That row has ${fmt(a.max)} X-rays, so the most you can use is ${fmt(a.max)}.`) : null;
+        return { ...setSide(s, { draft: { ...d, counts: { ...d.counts, [a.g]: c } } }), msg };
+      }
+      case 'crop': return { ...setSide(s, { draft: { ...S(s).draft, crop: !!a.v } }), msg: null };
+      case 'draftStarter': return { ...setSide(s, { draft: JSON.parse(JSON.stringify(S(s).vers[0].recipe)) }), msg: null };
+      case 'draftCur': return { ...setSide(s, { draft: JSON.parse(JSON.stringify(curAI(s).recipe)) }), msg: null };
+      case 'trained': {
+        const sd = S(s), built = sd.built + 1;
+        const name = s.mode === 'practice' ? `Practice AI, retrain ${built}` : `My AI ${built}`;
+        const vers = [...sd.vers, { name, recipe: JSON.parse(JSON.stringify(sd.draft)), own: a.own }];
+        return { ...setSide(s, { vers, cur: vers.length - 1, built, oneRes: null, group: null }), msg: { tab: 'retrain', kind: 'ok', text: `${name} is ready.` }, armed: false };
+      }
+      case 'own': { const vers = S(s).vers.map((v, i) => i === a.i ? { ...v, own: a.own } : v); return setSide(s, { vers }); }
+      case 'useVer': return { ...setSide(s, { cur: a.i, oneRes: null, group: null }), msg: null, armed: false };
+      case 'trial': return { ...s, trial: a.res };
+      case 'tz': return { ...s, tz: s.tz === a.j ? null : a.j };
+      case 'arm': return { ...s, armed: { name: curAI(s).name, b: a.b || null }, msg: null };
+      case 'disarm': return { ...s, armed: false };
+      case 'tried': {
+        // V2b: a new try starts with a blank note (only a draft written before try 1 carries into try 1); "Copy my note from try N" reuses one on purpose
+        const n = s.tries.length + 1, draft = n === 1 ? ((s.notes && s.notes[0]) || '') : '';
+        return { ...s, tries: [...s.tries, { n, ai: curAI(s).name, recipe: curAI(s).recipe, ...a.res }], pickTry: n, armed: false, msg: null,
+          notes: { ...s.notes, [n]: (s.notes && s.notes[n]) || draft } };
+      }
+      case 'pcheck': return { ...s, pcheck: [{ ai: curAI(s).name, ...a.res }, ...s.pcheck].slice(0, 10) };
+      case 'pickTry': return { ...s, pickTry: a.n, msg: null };
+      case 'note': return { ...s, notes: { ...s.notes, [noteKey(s)]: String(a.v).slice(0, NOTE_MAX) }, msg: null };
+      case 'noteFrom': return { ...s, notes: { ...s.notes, [noteKey(s)]: (s.notes && s.notes[a.n]) || '' }, msg: { tab: 'note', kind: 'ok', text: `Copied your note from ${theTry(s, s.tries.find(x => x.n === a.n) || { n: a.n })}. Now update sentence 3: say what you changed for ${theTry(s, pickedTry(s))}.` } };
+      case 'copied': return { ...s, copied: a.n != null ? { n: a.n, note: a.note } : { n: noteKey(s), note: noteOf(s) }, msg: null };
+      case 'msg': return { ...s, msg: typeof a.msg === 'string' ? msgFor(s, a.msg) : a.msg };
+      case 'askReset': return { ...s, confirmReset: true };
+      case 'cancelReset': return { ...s, confirmReset: false };
+      default: return s;
+    }
+  }
+
+  /* ---------- share link ---------- */
+  const b64u = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64u = str => decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))));
+  function encodeShare(meta, mode, recipe, tryN, note) {
+    const gs = groupsOf(meta, mode);
+    return b64u(JSON.stringify({ v: 1, r: RULES, m: mode === 'practice' ? 'p' : 'x', c: gs.map(g => recipe.counts[g.id] || 0), k: recipe.crop ? 1 : 0, t: tryN || 0, n: note || '' }));
+  }
+  function decodeShare(meta, str) {
+    const o = JSON.parse(unb64u(str)); const mode = o.m === 'p' ? 'practice' : 'mine'; const gs = groupsOf(meta, mode);
+    if (!Array.isArray(o.c) || o.c.length !== gs.length) throw new Error('bad link');
+    const counts = Object.fromEntries(gs.map((g, i) => [g.id, Math.max(0, Math.min(g.n, Math.floor(Number(o.c[i]) || 0)))]));
+    return { mode, recipe: { counts, crop: !!o.k }, tryN: Math.max(0, Math.min(TRIES, Math.floor(Number(o.t) || 0))), note: String(o.n || '').slice(0, NOTE_MAX), rules: Number(o.r) || 1 };
+  }
+
+  /* ---------- view ---------- */
+  const k = (key, opts) => ` data-k="${key}"` + (opts && opts.hover === key ? ' data-hover="1"' : '') + (opts && opts.press === key ? ' data-press="1"' : '');
+  function btn(key, text, opts, cls) { return `<button class="xl-btn ${cls || ''}"${k(key, opts)}>${text}</button>`; }
+  function sel(key, value, options, opts) {
+    if (opts && opts.mode === 'video') { const o = options.find(x => x[0] === value) || options[0]; return `<span class="xl-sel"${k(key, opts)}>${esc(o[1])}<i>▾</i></span>`; }
+    return `<select class="xl-sel"${k(key, opts)}>${options.map(([v, t]) => `<option value="${esc(v)}"${v === value ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  }
+  // a message shows on the tab where it happened (V2: download failures and empty groups used to show only on Retrain)
+  function msgHTML(s, tab, opts, extra) {
+    const m = s.msg; if (!m || (m.tab && m.tab !== tab)) return '';
+    return `<p class="xl-msg${m.kind === 'err' ? ' xl-msg-err' : ''}"${k('msg', opts)}>${esc(m.text)}${extra || ''}</p>`;
+  }
+  function film(meta, i, edit, opts, size, crop) {
+    const p = meta.pics[i]; const box = COVER_BOX[edit];
+    const src = (opts && opts.imgBase || 'data/img/') + i + (size || 'm') + '.jpg';
+    return `<div class="xl-film xl-film-${size || 'm'}"><img src="${src}" alt="Chest X-ray">` +
+      (box ? `<i class="xl-cover" style="left:${box[0]}%;top:${box[1]}%;width:${box[2] - box[0]}%;height:${box[3] - box[1]}%"></i>` : '') +
+      (edit === 'cEdges' ? [[0, 0, 100, 12], [0, 88, 100, 100], [0, 0, 12, 100], [88, 0, 100, 100]].map(b => `<i class="xl-cover" style="left:${b[0]}%;top:${b[1]}%;width:${b[2] - b[0]}%;height:${b[3] - b[1]}%"></i>`).join('') : '') + (edit === 'dark' ? `<i class="xl-dark"></i>` : '') + (edit === 'bright' ? `<i class="xl-bright"></i>` : '') +
+      (crop ? `<i class="xl-crop" style="left:${CROP_BOX[0]}%;top:${CROP_BOX[1]}%;width:${CROP_BOX[2] - CROP_BOX[0]}%;height:${CROP_BOX[3] - CROP_BOX[1]}%"></i>` : '') + `</div>`;
+  }
+  function tagsHTML(meta, mode, i) {
+    const p = meta.pics[i];
+    return `<ul class="xl-tags">${FIELDS(mode).map(([f, name]) => `<li><span>${name}</span><b class="${f === 'dx' ? 'xl-dx-' + p.dx : ''}">${esc(label(mode, f, tagOf(p, f)))}</b></li>`).join('')}</ul>`;
+  }
+  function answer(res) {
+    if (!res) return '';
+    const pn = res.p >= 0.5, sure = Math.round(100 * (pn ? res.p : 1 - res.p));
+    return `<div class="xl-answer ${pn ? 'xl-pn' : 'xl-ok'}"><span>The AI says</span><b>${pn ? 'Pneumonia' : 'Healthy'}</b><em>${sure}% sure</em><small>how strongly this AI leans toward its answer</small></div>`;
+  }
+  function aiPanel(s, meta, opts) {
+    const sd = S(s), ai = curAI(s), own = ai.own;
+    const vers = sd.vers.map((v, i) => [String(i), v.name]);
+    return `<section class="xl-ai">
+      <div class="xl-ai-l"><span class="xl-k">Now testing</span>${vers.length > 1 ? sel('ver', String(sd.cur), vers, opts) : `<b class="xl-ai-name">${esc(ai.name)}</b>`}</div>
+      <div class="xl-ai-r"><span>Trained on <b>${fmt(trainN(ai.recipe))}</b> X-rays${ai.recipe.crop ? ' · cropped to the lungs' : ''}</span>
+      <span class="xl-own">Score on its own test pictures: <b>${own ? own.pct + '%' : '…'}</b>${own ? ` <small>(${own.right} of ${own.total} right)</small>` : ''}</span></div>
+    </section>`;
+  }
+  function filters(s, opts, prefix) {
+    const sd = S(s);
+    return `<div class="xl-filters">${FIELDS(s.mode).map(([f, name, vals]) => `<label><span>${name}</span>${sel(prefix + f, sd.flt[f] || 'any', [['any', 'Any'], ...vals], opts)}</label>`).join('')}</div>`;
+  }
+  const dxWord = dx => dx === 'pneumonia' ? 'Pneumonia' : 'Healthy';
+  function tabTrial(s, meta, opts) {
+    const ids = meta.pics.map((p, i) => p.g === 'M1' ? i : -1).filter(i => i >= 0);
+    const res = s.trial, mineNow = s.mine.vers[s.mine.cur].name;
+    const said = res ? res.ps.filter(p => p >= 0.5).length : 0, docs = ids.filter(i => meta.pics[i].dx === 'pneumonia').length;
+    return `<div class="xl-pane">
+      <h2>The trial: 10 children's X-rays</h2>
+      <p class="xl-lead">Fernhill Children's Hospital asked for a trial: 10 chest X-rays of children the AI has never seen. Each one has a label from the doctors' report: pneumonia or healthy.</p>
+      <div class="xl-box xl-trial">${ids.map((i, j) => `<figure class="xl-tfig"${k('t' + j, opts)}>${film(meta, i, 'none', opts, 'm')}<figcaption><span>X-ray ${j + 1}</span><b class="xl-dx-${meta.pics[i].dx}">Label: ${dxWord(meta.pics[i].dx)}</b>${res ? `<em class="${res.ps[j] >= 0.5 ? 'xl-pn' : 'xl-ok'}">AI: ${res.ps[j] >= 0.5 ? 'Pneumonia' : 'Healthy'}</em>` : '<em class="xl-wait">AI: not run</em>'}</figcaption></figure>`).join('')}</div>
+      ${s.tz != null && ids[s.tz] != null ? (() => { const j = s.tz, i = ids[j], dx = meta.pics[i].dx; return `<div class="xl-box xl-tzoom"${k('tzoom', opts)}>${film(meta, i, 'none', opts, 'm')}<div class="xl-tzcap"><b>X-ray ${j + 1}</b><span class="xl-dx-${dx}">Label: ${dxWord(dx)}</span>${res ? `<em class="${res.ps[j] >= 0.5 ? 'xl-pn' : 'xl-ok'}">AI: ${res.ps[j] >= 0.5 ? 'Pneumonia' : 'Healthy'}</em>` : ''}${btn('tzclose', 'Close', opts)}</div></div>`; })() : `<p class="xl-hint">Click an X-ray to see it bigger.</p>`}
+      <div class="xl-row">${btn('runTrial', res ? 'Run the AI again' : 'Run the AI on all 10', opts, 'xl-primary')}
+      ${res ? `<p class="xl-sum"${k('trialSum', opts)}>${esc(res.ai)} said <b>pneumonia for ${said} of 10</b>. The labels say pneumonia for <b>${docs}</b>.</p>` : ''}</div>
+      ${res && res.ai !== mineNow ? `<p class="xl-hint xl-warn">These answers are from ${esc(res.ai)}. You're now testing ${esc(mineNow)}: click Run the AI again to test it.</p>` : ''}
+    </div>`;
+  }
+  function tabOne(s, meta, opts) {
+    const sd = S(s), mode = s.mode, ai = curAI(s);
+    const shelf = meta.pics.map((p, i) => i).filter(i => meta.pics[i].img && matches(mode, meta.pics[i], sd.flt)).slice(0, 24);
+    const one = sd.one != null && meta.pics[sd.one] && inMode(mode, meta.pics[sd.one]) ? sd.one : null;
+    return `<div class="xl-pane xl-two">
+      <div class="xl-col">
+        <h2>Test one X-ray</h2>
+        ${filters(s, opts, 'of-')}
+        <div class="xl-shelf">${shelf.length ? shelf.map((i, n) => `<button class="xl-thumb${i === one ? ' xl-on' : ''}"${k('pic' + i, opts)}><img src="${(opts && opts.imgBase) || 'data/img/'}${i}s.jpg" alt="X-ray ${n + 1}"><span class="xl-num-tag">${n + 1}</span></button>`).join('') : '<p class="xl-empty">No X-rays with those tags. Set one menu back to Any.</p>'}</div>
+        <p class="xl-hint">Showing ${shelf.length} X-rays. Click one to put it on the light box.</p>
+      </div>
+      <div class="xl-col xl-lb">
+        ${one == null ? '<div class="xl-box xl-blank"><p>Pick an X-ray from the shelf.</p></div>' : `
+        <div class="xl-box">${film(meta, one, sd.edit, opts, 'm', ai.recipe.crop)}</div>
+        ${tagsHTML(meta, mode, one)}
+        <div class="xl-row"><label class="xl-inline"><span>Change the picture</span>${sel('edit', sd.edit, EDITS, opts)}</label>${btn('testOne', 'Test it', opts, 'xl-primary')}</div>
+        ${msgHTML(s, 'one', opts)}
+        ${answer(sd.oneRes)}
+        ${ai.recipe.crop ? '<p class="xl-hint">This AI only looks inside the dashed frame (cropped to the lungs).</p>' : ''}`}
+      </div>
+    </div>`;
+  }
+  function logTable(sd, opts, ro) {
+    const names = [...new Set(sd.log.map(l => l.ai))];
+    const show = sd.logShow && sd.logShow !== 'all' && names.includes(sd.logShow) ? sd.logShow : 'all';
+    const rows = show === 'all' ? sd.log : sd.log.filter(l => l.ai === show);
+    if (!sd.log.length) return '<p class="xl-empty">Run a group test and it shows up here, so you can compare.</p>';
+    return `${names.length > 1 && !ro ? `<div class="xl-logshow"><label class="xl-inline"><span>Show tests of</span>${sel('logShow', show, [['all', 'Every AI'], ...names.map(n => [n, n])], opts)}</label></div>` : ''}
+      <table class="xl-log"${ro ? '' : k('log', opts)}><thead><tr><th>AI</th><th>Group</th><th>Change</th><th>Called pneumonia</th></tr></thead><tbody>${rows.map(l => `<tr><td>${esc(l.ai)}</td><td>${esc(l.what)}</td><td>${esc(EDIT_NAME[l.edit] || l.edit)}</td><td><b>${l.pct}%</b> <small>(${fmt(l.called)} of ${fmt(l.total)})</small></td></tr>`).join('')}</tbody></table>`;
+  }
+  function tabGroup(s, meta, opts) {
+    const sd = S(s), mode = s.mode;
+    const ids = meta.pics.map((p, i) => i).filter(i => matches(mode, meta.pics[i], sd.flt));
+    const r = sd.group;
+    const strip = r ? r.strip.map(([i, pn]) => `<figure class="xl-sfig">${film(meta, i, r.edit || 'none', opts, 's')}<em class="${pn ? 'xl-pn' : 'xl-ok'}">${pn ? 'P' : 'H'}</em></figure>`).join('') : '';
+    return `<div class="xl-pane">
+      <h2>Group test</h2>
+      <p class="xl-lead">Pick tags. The AI reads every X-ray in that group, and you see how many it calls pneumonia.</p>
+      ${filters(s, opts, 'gf-')}
+      <div class="xl-row"><label class="xl-inline"><span>Change every picture</span>${sel('gedit', sd.gedit || 'none', EDITS, opts)}</label>
+      <span class="xl-count"${k('gcount', opts)}>${fmt(ids.length)} X-rays in this group</span>${btn('runGroup', 'Run group test', opts, 'xl-primary')}</div>
+      ${ids.length ? '' : `<p class="xl-hint xl-warn"${k('gempty', opts)}>No X-rays in the Lab have all of these tags. ${mode === 'mine' ? 'Open 4 · Retrain: the In the Lab column shows which mixes of tags exist. Pick a pair of groups where both rows have X-rays.' : 'Set one menu back to Any.'}</p>`}
+      ${msgHTML(s, 'group', opts)}
+      ${r ? `<div class="xl-result"${k('gres', opts)}><div class="xl-big"><b>${r.pct}%</b><span>called pneumonia</span></div><p>${esc(r.ai)} called <b>${fmt(r.called)} of ${fmt(r.total)}</b> X-rays pneumonia.<br><small>${esc(r.what)}${r.edit !== 'none' ? ' · ' + esc(EDIT_NAME[r.edit]) : ''}</small>${r.total < 40 ? `<br><small class="xl-warn">Small group: here, one X-ray moves the number about ${Math.round(100 / r.total)} points.</small>` : ''}</p></div>
+        <div class="xl-strip">${strip}</div>` : ''}
+      <h3>Your tests so far ${sd.log.length ? (sd.clearAsk ? `<span class="xl-ask">Erase all ${sd.log.length} rows?</span>${btn('clearYes', 'Erase', opts, 'xl-small xl-danger')}${btn('clearKeep', 'Keep', opts, 'xl-small')}` : btn('clearLog', 'Clear', opts, 'xl-small')) : ''}</h3>
+      <p class="xl-hint xl-loghint">Your tests stay here, for every AI, even after you reload the page: up to ${fmt(LOG_MAX)}. If it fills up, the oldest tests go first, but your ${esc(sd.vers[0].name)} tests are kept.</p>
+      ${logTable(sd, opts)}
+    </div>`;
+  }
+  function tabRetrain(s, meta, opts) {
+    const sd = S(s), mode = s.mode, d = sd.draft, gs = groupsOf(meta, mode), st = sd.vers[0].recipe, ai = curAI(s);
+    const cols = FIELDS(mode);
+    const row = g => {
+      const vals = mode === 'practice' ? { tag: g.tag ? 'yes' : 'no', bright: g.bright ? 'yes' : 'no', dx: g.dx } : { hosp: g.hosp, age: g.age, view: g.view, dx: g.dx };
+      const v = d.counts[g.id] || 0;
+      const input = opts && opts.mode === 'video' ? `<span class="xl-num"${k('n-' + g.id, opts)}>${fmt(v)}</span>` : `<input class="xl-num" type="number" min="0" max="${g.n}" step="1" value="${v}"${k('n-' + g.id, opts)}>`;
+      return `<tr>${cols.map(([f]) => `<td>${esc(label(mode, f, vals[f]))}</td>`).join('')}<td class="xl-r">${fmt(g.n)}</td><td class="xl-r xl-muted">${fmt(st.counts[g.id] || 0)}</td>
+        <td class="xl-use">${btn('z-' + g.id, '0', opts, 'xl-small')}${input}${btn('a-' + g.id, 'All', opts, 'xl-small')}</td></tr>`;
+    };
+    const tot = total(d), pn = gs.filter(g => g.dx === 'pneumonia').reduce((a, g) => a + (d.counts[g.id] || 0), 0);
+    const ok = s.msg && s.msg.tab === 'retrain' && s.msg.kind === 'ok';
+    return `<div class="xl-pane">
+      <h2>Retrain</h2>
+      <p class="xl-lead">Choose how many X-rays from each group the next AI learns from. In each row, 1 in 5 of the X-rays you pick is kept back as the AI's own test pictures.</p>
+      <p class="xl-draft"${k('draftline', opts)}>You're editing the training mix for your next AI. ${btn('draftCur', 'Start from ' + esc(ai.name), opts, 'xl-small')}</p>
+      <table class="xl-rt"><thead><tr>${cols.map(([, n]) => `<th>${n}</th>`).join('')}<th class="xl-r">In the Lab</th><th class="xl-r">${mode === 'practice' ? 'Practice AI used' : 'Last engineer used'}</th><th>Use</th></tr></thead>
+      <tbody>${gs.map(row).join('')}</tbody></table>
+      <div class="xl-row">
+        <label class="xl-check"${k('crop', opts)}><span class="xl-cb${d.crop ? ' xl-cb-on' : ''}">${d.crop ? '✓' : ''}</span> Crop to the lungs</label>
+        ${btn('draftStarter', mode === 'practice' ? 'Back to the practice set' : "Back to the last engineer's set", opts, 'xl-small')}
+        <span class="xl-count"${k('rtotal', opts)}>Pneumonia X-rays: <b>${fmt(pn)}</b> · healthy: <b>${fmt(tot - pn)}</b> · training ${fmt(trainN(d))}, own test ${fmt(testN(d))}</span>
+        ${btn('retrain', 'Retrain', opts, 'xl-primary')}
+      </div>
+      ${msgHTML(s, 'retrain', opts, ok ? ` Score on its own test pictures: <b>${ai.own ? ai.own.pct + '%' : '…'}</b>.` : '')}
+    </div>`;
+  }
+  function trialStrip(meta, before, after, name, opts) {
+    const ids = meta.pics.map((p, i) => p.g === 'M1' ? i : -1).filter(i => i >= 0);
+    const row = (label, calls) => `<div class="xl-tr-row"><span>${esc(label)}</span>${ids.map((i, j) => { const ok = (calls[j] === 1) === (meta.pics[i].dx === 'pneumonia');
+      return `<figure class="xl-tr-f ${ok ? 'xl-tr-ok' : 'xl-tr-bad'}">${film(meta, i, 'none', opts, 's')}<em>${calls[j] ? 'P' : 'H'}</em></figure>`; }).join('')}<b>${calls.filter((c, j) => (c === 1) === (meta.pics[ids[j]].dx === 'pneumonia')).length} of 10 right</b></div>`;
+    return `<div class="xl-tr"${k('trialstrip', opts)}><p>Fernhill's trial, the same 10 children · <span class="xl-tr-key">green border = right · orange border = wrong</span></p>${row('Starter AI', before)}${row(name, after)}</div>`;
+  }
+  // the Hospital B check: same hospital, age and view; only the picture label changes
+  const bPass = b => !!b && (b.pn - b.ok) >= BCHECK.gap;
+  // V2b (Astra's V2 review, must fix 2): My AI may not use fewer pneumonia X-rays in any row than the last engineer did (the Practice AI may: 36 and 4)
+  const groupName = g => [g.hosp === 'A' ? 'Hospital A' : 'Hospital B', g.age === 'child' ? 'Child' : 'Adult', g.view, g.dx === 'pneumonia' ? 'Pneumonia' : 'Healthy'].join(' · ');
+  const pnLow = (meta, recipe) => mineGroups(meta).filter(g => g.dx === 'pneumonia' && (recipe.counts[g.id] || 0) < g.starter).map(g => ({ id: g.id, name: groupName(g), used: recipe.counts[g.id] || 0, starter: g.starter }));
+  function bLine(b, opts) {
+    if (!b) return '';
+    const gap = b.pn - b.ok, okB = gap >= BCHECK.gap;
+    return `<div class="xl-card-b"${k('bcheck', opts)}><span>Hospital B check (one group: the Lab's own Hospital B · Adult · AP X-rays, which can include X-rays the AI trained on): calls <b>${b.pn}%</b> of those labeled pneumonia pneumonia, and <b>${b.ok}%</b> of those labeled healthy. A gap of ${gap} ${gap === 1 ? 'point' : 'points'}.</span><em class="${okB ? 'xl-ok' : 'xl-pn'}">${okB ? '✓' : '✗'} gap of ${BCHECK.gap} or more</em></div>`;
+  }
+  function scoreCard(t, starter, opts, title) {
+    const okR = t.right >= TARGET.right, okC = t.caught >= TARGET.caught;
+    return `<div class="xl-card"${k('card', opts)}>
+      <div class="xl-card-h"><b>${title || '300 new X-rays'}</b><span>${t.inel ? cap(t.name || 'old try') : t.no ? `Try ${t.no} of ${TRIES}` : 'No try number'}</span></div>
+      ${t.inel ? `<p class="xl-msg xl-msg-err">This try was made with an earlier version of the Lab, and it doesn't count: ${esc(t.inel)}. It didn't use one of your ${TRIES} tries. Change the mix in 4 · Retrain, test your groups again, then use a new try.</p>` : ''}
+      <p class="xl-card-ai">${esc(t.ai)}</p>
+      <div class="xl-card-n"><div><b>${t.right} of 300</b><span>right (${pct1(t.right, 300)})</span><em class="${okR ? 'xl-ok' : 'xl-pn'}">${okR ? '✓' : '✗'} target ${TARGET.right} or more</em></div>
+      <div><b>${t.caught} of ${t.pneumonias}</b><span>pneumonias caught</span><em class="${okC ? 'xl-ok' : 'xl-pn'}">${okC ? '✓' : '✗'} target ${TARGET.caught} or more</em></div></div>
+      <div class="xl-card-mix"${k('cardmix', opts)}><b>Where these 300 came from</b><span>Hospital A: ${HIDDEN_MIX.A.pn} labeled pneumonia · ${HIDDEN_MIX.A.ok} labeled healthy</span><span>Hospital B: ${HIDDEN_MIX.B.ok} labeled healthy · ${HIDDEN_MIX.B.pn} labeled pneumonia</span><small>So "pneumonias caught" counts Hospital A only. At Hospital B, these 300 can only count false alarms.</small></div>
+      ${t.fpA != null ? `<p class="xl-card-fp"${k('cardfp', opts)}>False alarms (labeled healthy, called pneumonia): Hospital A <b>${t.fpA} of ${HIDDEN_MIX.A.ok}</b> · Hospital B <b>${t.fpB} of ${HIDDEN_MIX.B.ok}</b></p>` : ''}
+      ${bLine(t.b, opts)}
+      ${starter ? `<div class="xl-card-jump"${k('jump', opts)}><span>Starter AI</span><b>${starter.right}</b><i>→</i><span>${esc(t.ai)}</span><b>${t.right}</b><small>right, on the same 300</small></div><p class="xl-card-s">Starter AI on the same 300: ${starter.right} right · ${starter.caught} of ${starter.pneumonias} caught</p>` : ''}
+      ${t.trial && starter && starter.trial && opts && opts.meta ? trialStrip(opts.meta, starter.trial, t.trial, t.ai, opts) : ''}
+      <p class="xl-card-v ${okR && okC && !t.inel ? 'xl-ok' : 'xl-pn'}">${t.inel ? 'This try doesn\'t count' : okR && okC ? 'Both targets met on these 300' : 'Not there yet'}</p>
+    </div>`;
+  }
+  const triesRow = (s, t, opts) => s.tries.length ? `<div class="xl-tries">${s.tries.map(x => btn('try' + x.n, `${cap(tryName(s, x))}${x.inel ? ' · doesn\'t count' : ''}`, opts, 'xl-small' + (t && x.n === t.n ? ' xl-on' : ''))).join('')}</div>` : '';
+  function tabCheck(s, meta, opts) {
+    const left = TRIES - counted(s).length, t = pickedTry(s), ai = curAI(s);
+    const armed = s.armed && s.armed.name === ai.name;
+    const met = counted(s).find(x => x.right >= TARGET.right && x.caught >= TARGET.caught);
+    return `<div class="xl-pane">
+      <h2>The checker: 300 new X-rays</h2>
+      <p class="xl-lead">300 chest X-rays the AI has never seen, and you can't open. You get ${TRIES} tries in total, so test with group tests first. Before a try, the Lab also runs the Hospital B check on the AI.</p>
+      ${met ? `<p class="xl-msg xl-msg-ok"${k('metline', opts)}>Try ${tryNo(s, met)} met both targets. You don't need another try: go to 6 · Note and link.</p>` : ''}
+      <div class="xl-row">${left > 0 ? btn('check', armed ? `Click again to use try ${counted(s).length + 1} of ${TRIES} on ${esc(ai.name)}` : `Test ${esc(ai.name)} on 300 new X-rays`, opts, 'xl-primary' + (armed ? ' xl-armed' : '')) : '<p class="xl-msg">You used all 3 tries.</p>'}
+      <span class="xl-count">${left} ${left === 1 ? 'try' : 'tries'} left</span></div>
+      ${armed && s.armed.b ? `<div class="xl-armb">${bLine(s.armed.b, opts)}</div>` : ''}
+      ${msgHTML(s, 'check', opts)}
+      ${triesRow(s, t, opts)}
+      ${t ? scoreCard({ ...t, no: tryNo(s, t), name: tryName(s, t) }, s.starterCheck, opts) : ''}
+    </div>`;
+  }
+  function tabPcheck(s, meta, opts) {
+    const r = s.pcheck[0];
+    return `<div class="xl-pane">
+      <h2>Practice check: 100 practice X-rays</h2>
+      <p class="xl-lead">100 practice X-rays the practice AI never trained on. In these, the R tag and the brightness don't go with pneumonia. Use it as often as you like.</p>
+      <div class="xl-row">${btn('pcheck', `Check ${esc(curAI(s).name)}`, opts, 'xl-primary')}</div>
+      ${r ? `<div class="xl-result"${k('pres', opts)}><div class="xl-big"><b>${r.right}</b><span>of 100 right</span></div><p>${esc(r.ai)}</p></div>` : ''}
+      ${s.pcheck.length > 1 ? `<table class="xl-log"><thead><tr><th>AI</th><th>Right</th></tr></thead><tbody>${s.pcheck.map(x => `<tr><td>${esc(x.ai)}</td><td><b>${x.right} of 100</b></td></tr>`).join('')}</tbody></table>` : ''}
+    </div>`;
+  }
+  const NOTE_HELP = 'Write 4 sentences: 1) what the old AI learned, 2) the test rows that prove it, with their numbers, 3) what you changed in training, 4) what Fernhill should test next.';
+  function tabNote(s, meta, opts) {
+    const t = pickedTry(s), note = noteOf(s);
+    const link = t && opts && opts.link ? opts.link : (t ? '…' : '');
+    const video = opts && opts.mode === 'video';
+    const noteBox = video ? `<div class="xl-note"${k('note', opts)}>${esc(note) || `<span class="xl-muted">${NOTE_HELP}</span>`}</div>`
+      : `<textarea class="xl-note" maxlength="${NOTE_MAX}" placeholder="${NOTE_HELP}"${k('note', opts)}>${esc(note)}</textarea>`;
+    const other = t && !note ? s.tries.find(x => x.n !== t.n && s.notes && s.notes[x.n]) : null;
+    const cp = s.copied, copiedNow = !!(cp && t && cp.n === t.n && cp.note === note);
+    const linkBox = video ? `<code${k('link', opts)}>${esc(link)}</code>` : `<input class="xl-linkin" readonly value="${esc(link)}"${k('link', opts)}>`;
+    if (!t) return `<div class="xl-pane"><h2>Your note and your link</h2><p class="xl-msg">Use the checker first (tab 5). Your link shares one checker try, with your note.</p></div>`;
+    return `<div class="xl-pane">
+      <h2>Your note and your link</h2>
+      <p class="xl-lead">Pick the try you want to share, write your note, then copy your link. The note goes inside the link: a reviewer opens it and sees that try's score and your note.</p>
+      <h3>1 · The try you're sharing</h3>
+      ${triesRow(s, t, opts)}
+      <p class="xl-hint"><span class="xl-trynums">${cap(tryName(s, t))}: ${t.right} of 300 right · ${t.caught} of ${t.pneumonias} caught.</span>${s.tries.length === 1 ? ' You have one try, so it is already picked.' : ''}</p>
+      ${t.inel ? `<p class="xl-msg xl-msg-err">${cap(theTry(s, t))} doesn't count: ${esc(t.inel)}. Share a try that counts.</p>` : ''}
+      <h3>2 · Your note for ${theTry(s, t)}</h3>
+      ${noteBox}<p class="xl-hint xl-notecount">${note.length} of ${NOTE_MAX} characters${note.trim() ? '' : ' · your note is empty'}</p>
+      ${other ? btn('noteFrom' + other.n, `Copy my note from ${theTry(s, other)}`, opts, 'xl-small') : ''}
+      <h3>3 · Your link</h3>
+      <div class="xl-share">
+        <p>Share my AI: <b>${tryName(s, t)}</b> (${t.right} of 300 right, ${t.caught} of ${t.pneumonias} caught)</p>
+        <div class="xl-linkrow">${linkBox}${btn('copy', copiedNow ? 'Copied' : (cp ? 'Copy again' : 'Copy link'), opts, 'xl-primary')}</div>
+        ${msgHTML(s, 'note', opts)}
+      </div>
+      <h3>Your group tests on My AI (for your note)</h3>
+      ${logTable(s.mine, opts, true)}
+    </div>`;
+  }
+  function sharedView(s, meta, opts) {
+    const sh = s.shared;
+    if (sh.error) return `<div class="xl-pane"><h2>This link doesn't open an AI</h2><p>${esc(sh.error)}</p><p><a href="${BASE}">Open the X-ray Lab</a></p></div>`;
+    if (sh.mode === 'practice') return `<div class="xl-pane"><div class="xl-banner xl-pn">Practice AI link. This is the practice AI from the videos, so it can't be turned in.</div><p><a href="${BASE}">Open the X-ray Lab</a></p></div>`;
+    return `<div class="xl-pane">
+      <div class="xl-banner">Shared AI · rebuilt from this link</div>
+      ${sh.res ? scoreCard({ no: sh.tryN, ai: 'Shared AI', ...sh.res }, sh.starter, opts) : '<p>Rebuilding the AI…</p>'}
+      ${sh.low && sh.low.length ? `<p class="xl-msg xl-msg-err"${k('lowline', opts)}>This AI took pneumonia X-rays out of a group the last engineer used (${sh.low.map(x => `${esc(x.name)}: ${fmt(x.used)} instead of ${fmt(x.starter)}`).join('; ')}). The Lab won't use a try on it, so this card doesn't count.</p>` : ''}
+      ${sh.res && sh.res.b && !bPass(sh.res.b) ? `<p class="xl-msg xl-msg-err">This AI didn't pass the Hospital B check: it calls Hospital B's X-rays labeled pneumonia about as often as its healthy ones. The 300 can't show that, because their pneumonias all come from Hospital A.</p>` : ''}
+      ${sh.rules < RULES ? '<p class="xl-hint">This link was made with an earlier version of the Lab. The checks above use today\'s rules.</p>' : ''}
+      <h3>Their note</h3><blockquote class="xl-quote">${esc(sh.note) || '<i>No note.</i>'}</blockquote>
+      <p class="xl-hint">Trained on ${fmt(trainN(sh.recipe))} X-rays${sh.recipe.crop ? ', cropped to the lungs' : ''}.</p>
+      <p><a href="${BASE}">Open your own X-ray Lab</a></p>
+    </div>`;
+  }
+  const TABS = { mine: [['trial', '1 · The trial'], ['one', '2 · Test one X-ray'], ['group', '3 · Group test'], ['retrain', '4 · Retrain'], ['check', '5 · Checker'], ['note', '6 · Note and link']],
+    practice: [['one', 'Test one X-ray'], ['group', 'Group test'], ['retrain', 'Retrain'], ['pcheck', 'Practice check']] };
+  function view(s, meta, opts) {
+    opts = opts || {};
+    const head = `<header class="xl-head"><div class="xl-brand"><b>X-ray Lab</b><span>Kitefin Imaging</span></div>
+      ${s.shared ? '' : `<nav class="xl-mode">${btn('mode-mine', 'My AI', opts, s.mode === 'mine' ? 'xl-on' : '')}${btn('mode-practice', 'Practice AI', opts, s.mode === 'practice' ? 'xl-on' : '')}</nav>
+      <div class="xl-reset">${s.confirmReset ? `<span>Erase everything in this browser?</span>${btn('reset-yes', 'Erase', opts, 'xl-small xl-danger')}${btn('reset-no', 'Keep', opts, 'xl-small')}` : btn('reset', 'Reset', opts, 'xl-small')}</div>`}</header>`;
+    const foot = `<footer class="xl-foot"><p><b>This is AI testing practice, not medical advice. The X-rays belong to other people. Nothing here looks at your own body.</b></p>
+      <p>Each X-ray's label (pneumonia or healthy) comes from the hospital's reports, and a label can be wrong.</p>
+      <p>Children's X-rays: Kermany, Zhang and Goldbaum (2018), "Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images for Classification", Mendeley Data v2, CC BY 4.0. Adults' and older children's X-rays: NIH Clinical Center (data provider), <a href="https://nihcc.app.box.com/v/ChestXray-NIHCC">nihcc.app.box.com/v/ChestXray-NIHCC</a>; Wang, Peng, Lu, Lu, Bagheri and Summers, "ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks on Weakly-Supervised Classification and Localization of Common Thorax Diseases", IEEE CVPR 2017, pages 3462–3471. The R tags and brightness on the practice X-rays were added for practice. Picture model: MobileNet V1 (TensorFlow Models, Apache 2.0). Names removed by the data providers.</p></footer>`;
+    if (s.loading) return `<div class="xl-root">${head}<main class="xl-main"><div class="xl-pane"><p class="xl-load">${esc(s.loading)}</p></div></main>${foot}</div>`;
+    if (s.shared) return `<div class="xl-root">${head}<main class="xl-main">${sharedView(s, meta, opts)}</main>${foot}</div>`;
+    const tabs = TABS[s.mode];
+    const body = { trial: tabTrial, one: tabOne, group: tabGroup, retrain: tabRetrain, check: tabCheck, pcheck: tabPcheck, note: tabNote }[s.tab] || tabOne;
+    return `<div class="xl-root xl-m-${s.mode}">${head}
+      ${s.mode === 'practice' ? '<div class="xl-banner xl-prac">Practice AI: Kitefin added changes to these practice X-rays on purpose. Use it to learn the tools. Your own AI is under My AI.</div>' : ''}
+      ${aiPanel(s, meta, opts)}
+      <nav class="xl-tabs">${tabs.map(([t, n]) => btn('tab-' + t, n, opts, s.tab === t ? 'xl-on' : '')).join('')}</nav>
+      <main class="xl-main">${body(s, meta, opts)}</main>${foot}</div>`;
+  }
+
+  /* ---------- the live page ---------- */
+  function mount(el) {
+    let meta = null, xm = null, s = null;
+    const cache = new Map();
+    // retries a failed download (GitHub Pages can answer 503 for a moment) before giving up
+    const loadBin = (url, n = 4) => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); }).then(b => new Int8Array(b))
+      .catch(e => n > 1 ? new Promise(res => setTimeout(res, 900)).then(() => loadBin(url, n - 1)) : Promise.reject(e));
+    const need = new Map();
+    function ensure(edit, crop) {
+      const vi = xm.vidx[G.XM.variantFor(edit, crop)];
+      if (xm.feat[vi]) return Promise.resolve();
+      // a failed download is forgotten, so the next click tries again
+      if (!need.has(vi)) need.set(vi, loadBin(`data/f_${vi}.bin`).then(a => xm.setFeat(vi, a), e => { need.delete(vi); throw e; }));
+      return need.get(vi);
+    }
+    const NOLOAD = "The X-rays didn't load. Check your internet, then click again.";
+    const model = r => { const key = recipeKey(r); if (!cache.has(key)) cache.set(key, xm.train(r)); return cache.get(key); };
+    const bcheckOf = m => ({ pn: xm.groupTest(m, xm.byGroup[BCHECK.pn]).pct, ok: xm.groupTest(m, xm.byGroup[BCHECK.ok]).pct });
+    function save() { try { const { shared, loading, armed, confirmReset, starterCheck, ...keep } = s; localStorage.setItem(KEY, JSON.stringify(keep)); } catch (e) { /* private mode */ } }
+    function render() {
+      // keep the note box's cursor where it was if a render happens while typing
+      const ae = document.activeElement, isNote = ae && ae.dataset && ae.dataset.k === 'note', pos = isNote ? [ae.selectionStart, ae.selectionEnd] : null;
+      el.innerHTML = view(s, meta, { link: shareLink(), meta });
+      if (isNote) { const n = el.querySelector('[data-k="note"]'); if (n) { n.focus(); try { n.setSelectionRange(pos[0], pos[1]); } catch (e) { } } }
+    }
+    function go(a) { s = reduce(s, a); save(); render(); }
+    function shareLink() {
+      if (!s || s.shared || !s.tries) return '';
+      const t = pickedTry(s);
+      return t ? BASE + '#s=' + encodeShare(meta, 'mine', t.recipe, tryNo(s, t), noteOf(s)) : '';
+    }
+    function fillOwn() {
+      ['mine', 'practice'].forEach(mode => s[mode].vers.forEach((v, i) => { if (!v.own) { const m = model(v.recipe); s = { ...s, [mode]: { ...s[mode], vers: s[mode].vers.map((x, j) => j === i ? { ...x, own: m.ownTest } : x) } }; } }));
+      const sm = model(s.mine.vers[0].recipe); s.starterCheck = { ...xm.check(sm), trial: trialIds().map(i => xm.prob(sm, i, 'none') >= 0.5 ? 1 : 0) };
+    }
+    // a state saved by the first version of the Lab (one note for every try, copied = true/false) opens in this one
+    function migrate(saved) {
+      const out = { ...saved };
+      if (!out.notes) { out.notes = {}; if (saved.note) { const t = (saved.tries || []).find(x => x.n === saved.pickTry) || (saved.tries || [])[(saved.tries || []).length - 1]; out.notes[t ? t.n : 0] = saved.note; } }
+      delete out.note; if (typeof out.copied !== 'object') out.copied = null; if (out.msg && typeof out.msg === 'string') out.msg = null;
+      for (const mode of ['mine', 'practice']) if (out[mode]) out[mode] = { logShow: 'all', clearAsk: false, ...out[mode] };
+      return out;
+    }
+    // V3 (Astra's V2 review, should fix 5): a saved try gets today's two checks again before the Lab recommends it; one that fails is kept, with its
+    // note, and marked inel (it doesn't count as one of the 3 tries). Old tries without a recipe are left alone.
+    function recheckTries() {
+      if (!s.tries || !s.tries.length) return;
+      s = { ...s, tries: s.tries.map(x => { if (!x.recipe || !x.recipe.counts) return x;
+        const low = pnLow(meta, x.recipe); if (low.length) return { ...x, inel: `it took pneumonia X-rays out of ${low.map(g => g.name).join('; ')}` };
+        const b = bcheckOf(model(x.recipe)); if (!bPass(b)) return { ...x, b, inel: `it didn't pass the Hospital B check (a gap of ${b.pn - b.ok} points; it needs ${BCHECK.gap} or more)` };
+        const { inel, ...ok } = x; return ok; }) };
+      save();
+    }
+    async function boot() {
+      s = { loading: 'Loading the X-ray Lab…', mode: 'mine', tab: 'trial' }; el.innerHTML = view(s, null, {});
+      meta = await fetch('data/meta.json').then(r => r.json());
+      xm = new G.XM(meta);
+      const [f0, f9, hid] = await Promise.all([loadBin('data/f_0.bin'), loadBin('data/f_9.bin'), loadBin('data/hidden.bin')]);
+      xm.setFeat(0, f0); xm.setFeat(9, f9); xm.setHidden(hid);
+      const hash = location.hash.match(/#s=([A-Za-z0-9_-]+)/);
+      if (hash) {
+        s = { ...init(meta), shared: { mode: 'mine' } };
+        try { const d = decodeShare(meta, hash[1]); const m = model(d.recipe), sm = model(starterRecipe(meta, 'mine'));
+          const tr = mm => trialIds().map(i => xm.prob(mm, i, 'none') >= 0.5 ? 1 : 0);
+          s.shared = { ...d, low: d.mode === 'mine' ? pnLow(meta, d.recipe) : [], res: d.mode === 'mine' ? { ...xm.check(m), trial: tr(m), b: bcheckOf(m) } : null, starter: { ...xm.check(sm), trial: tr(sm) } };
+        } catch (e) { s.shared = { error: 'The link is broken or cut off. Copy the whole link again.' }; }
+        render(); return;
+      }
+      let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+      s = saved && saved.v === 1 ? { ...init(meta), ...migrate(saved), armed: false, confirmReset: false, shared: null, loading: null } : init(meta);
+      recheckTries(); fillOwn(); render();
+      // fetch the other picture edits in the background, one at a time, so an edit a student asks for never waits behind them
+      const order = ['cTL', 'cTR', 'dark', 'bright', 'cLungs', 'cEdges', 'cBL', 'cBR', 'crop_cLungs', 'crop_dark', 'crop_bright'];
+      const next = () => { const v = order.find(x => !xm.feat[xm.vidx[x]] && !need.has(xm.vidx[x])); if (!v) return;
+        const vi = xm.vidx[v]; need.set(vi, loadBin(`data/f_${vi}.bin`).then(a => xm.setFeat(vi, a), e => { need.delete(vi); throw e; })); need.get(vi).then(next, next); };
+      setTimeout(next, 1500);
+    }
+    function act(key, target) {
+      if (/^t\d+$/.test(key)) { go({ type: 'tz', j: Number(key.slice(1)) }); const z = el.querySelector('.xl-tzoom'); if (z && z.scrollIntoView) z.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+      if (key === 'tzclose') return go({ type: 'tz', j: s.tz });
+      if (key.startsWith('mode-')) return go({ type: 'mode', mode: key.slice(5) });
+      if (key.startsWith('tab-')) return go({ type: 'tab', tab: key.slice(4) });
+      if (key.startsWith('pic')) return go({ type: 'pick', i: Number(key.slice(3)) });
+      if (key.startsWith('try')) return go({ type: 'pickTry', n: Number(key.slice(3)) });
+      if (key.startsWith('noteFrom')) return go({ type: 'noteFrom', n: Number(key.slice(8)) });
+      if (key.startsWith('z-')) return go({ type: 'count', g: key.slice(2), v: 0, max: 1e9 });
+      if (key.startsWith('a-')) { const g = meta.groups.find(x => x.id === key.slice(2)); return go({ type: 'count', g: g.id, v: g.n, max: g.n }); }
+      switch (key) {
+        case 'runTrial': { const m = model(curAIfor('mine').recipe); const ids = meta.pics.map((p, i) => p.g === 'M1' ? i : -1).filter(i => i >= 0);
+          return go({ type: 'trial', res: { ai: curAIfor('mine').name, ps: ids.map(i => xm.prob(m, i, 'none')) } }); }
+        case 'testOne': { const sd = S(s), ai = curAI(s), pic = sd.one, ed = sd.edit, key1 = oneKey(s);
+          ensure(ed, ai.recipe.crop).then(() => go({ type: 'oneRes', res: { p: xm.prob(model(ai.recipe), pic, ed), key: key1 } }), () => go({ type: 'msg', msg: { tab: 'one', kind: 'err', text: NOLOAD } })); return; }
+        case 'runGroup': { const sd = S(s), ai = curAI(s), ge = sd.gedit || 'none', mode = s.mode, flt = { ...sd.flt }, key1 = groupKey(s);
+          const ids = meta.pics.map((p, i) => i).filter(i => matches(mode, meta.pics[i], flt));
+          if (!ids.length) return go({ type: 'msg', msg: { tab: 'group', kind: 'err', text: 'No X-rays have all those tags, so there is nothing to test.' } });
+          ensure(ge, ai.recipe.crop).then(() => { const m = model(ai.recipe); const r = xm.groupTest(m, ids, ge);
+            const strip = ids.filter(i => meta.pics[i].img).slice(0, 12).map(i => [i, xm.prob(m, i, ge) >= 0.5]);
+            // the result keeps the settings of the click that asked for it
+            const res = { ...r, ai: ai.name, what: filterText(mode, flt), edit: ge, strip, key: key1 };
+            if (s.mode !== mode) { const keepMode = s.mode; s = { ...s, mode }; s = reduce(s, { type: 'groupRes', res }); s = { ...s, mode: keepMode }; save(); render(); }
+            else go({ type: 'groupRes', res }); }, () => go({ type: 'msg', msg: { tab: 'group', kind: 'err', text: NOLOAD } })); return; }
+        case 'clearLog': return go({ type: 'clearAsk' });
+        case 'clearYes': return go({ type: 'clearLog' });
+        case 'clearKeep': return go({ type: 'clearKeep' });
+        case 'draftStarter': return go({ type: 'draftStarter' });
+        case 'draftCur': return go({ type: 'draftCur' });
+        case 'retrain': { readNums(); const d = S(s).draft; if (total(d) < 50) return go({ type: 'msg', msg: { tab: 'retrain', kind: 'err', text: 'Pick at least 50 X-rays to train on.' } });
+          const pos = groupsOf(meta, s.mode).filter(g => g.dx === 'pneumonia').reduce((a, g) => a + (d.counts[g.id] || 0), 0);
+          if (pos === 0 || pos === total(d)) return go({ type: 'msg', msg: { tab: 'retrain', kind: 'err', text: 'Training needs both pneumonia and healthy X-rays.' } });
+          const m = model(d); return go({ type: 'trained', own: m.ownTest }); }
+        case 'check': { if (counted(s).length >= TRIES) return; const ai = curAI(s), m = model(ai.recipe);
+          if (!(s.armed && s.armed.name === ai.name)) {
+            const low = pnLow(meta, ai.recipe), left = TRIES - counted(s).length;
+            if (low.length) return go({ type: 'msg', msg: { tab: 'check', kind: 'err', text: `Not yet: you took pneumonia X-rays out of ${low.length === 1 ? 'this group' : 'these groups'}: ${low.map(x => `${x.name} (you use ${fmt(x.used)}, the last engineer used ${fmt(x.starter)})`).join('; ')}. Put them back in 4 · Retrain, retrain and test again. You still have all ${left} of your ${left === 1 ? 'try' : 'tries'}.` } });
+            const b = bcheckOf(m);
+            if (!bPass(b)) return go({ type: 'msg', msg: { tab: 'check', kind: 'err', text: `Not yet: ${ai.name} didn't pass the Hospital B check. On the Lab's own Hospital B · Adult · AP X-rays, it calls ${b.pn}% of those labeled pneumonia pneumonia, and ${b.ok}% of those labeled healthy. That's a gap of ${b.pn - b.ok} ${b.pn - b.ok === 1 ? 'point' : 'points'}, and the check needs ${BCHECK.gap} or more, or the AI can't tell sick from healthy there. The 300 can't catch this, because their pneumonias all come from Hospital A. Compare the two percentages. ${b.ok >= 100 - b.pn ? `Calling lots of healthy X-rays sick (${b.ok}%)? In 4 · Retrain, add healthy X-rays for that group: Hospital B · Adult · AP · Healthy.` : `Missing lots of pneumonia (it calls only ${b.pn}%)? In 4 · Retrain, raise the Hospital B pneumonia rows.`} Keep every pneumonia row at least where the last engineer had it. Retrain, test both groups again in 3 · Group test, then come back. No try was used.` } });
+            return go({ type: 'arm', b });
+          }
+          const r = xm.check(m); return go({ type: 'tried', res: { right: r.right, caught: r.caught, pneumonias: r.pneumonias, fpA: r.fpA, fpB: r.fpB, b: s.armed.b || bcheckOf(m), trial: trialIds().map(i => xm.prob(m, i, 'none') >= 0.5 ? 1 : 0) } }); }
+        case 'pcheck': { const ai = curAI(s); const r = xm.scoreIdx(model(ai.recipe), xm.byGroup['P-check']); return go({ type: 'pcheck', res: { right: r.right } }); }
+        case 'copy': { const link = shareLink(), atN = noteKey(s), atNote = noteOf(s);
+          if (!noteOf(s).trim()) return go({ type: 'msg', msg: { tab: 'note', kind: 'err', text: 'Write your note first. Your reviewer reads it inside the link.' } });
+          const fail = () => { go({ type: 'msg', msg: { tab: 'note', kind: 'err', text: "Your browser didn't let the Lab copy. The link is selected: press Ctrl+C (Command+C on a Mac) to copy it." } }); const i = el.querySelector('.xl-linkin'); if (i) { i.focus(); i.select(); } };
+          (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => go({ type: 'copied', n: atN, note: atNote }), fail); return; }
+        case 'reset': return go({ type: 'askReset' });
+        case 'reset-no': return go({ type: 'cancelReset' });
+        case 'reset-yes': { try { localStorage.removeItem(KEY); } catch (e) { } s = init(meta); fillOwn(); save(); render(); return; }
+        case 'crop': readNums(); return go({ type: 'crop', v: !S(s).draft.crop });
+      }
+    }
+    const curAIfor = mode => s[mode].vers[s[mode].cur];
+    const trialIds = () => meta.pics.map((p, i) => p.g === 'M1' ? i : -1).filter(i => i >= 0);
+    // V2: a Use box commits as you type, without redrawing the page, so the click that follows (Retrain) lands on the same button
+    function numInput(t, final) {
+      const g = meta.groups.find(x => x.id === t.dataset.k.slice(2)); if (!g) return;
+      const before = JSON.stringify(S(s).draft); s = reduce(s, { type: 'count', g: g.id, v: t.value, max: g.n }); save();
+      if (final && String(S(s).draft.counts[g.id]) !== t.value) t.value = S(s).draft.counts[g.id];
+      const d = S(s).draft, tot = total(d), pn = groupsOf(meta, s.mode).filter(x => x.dx === 'pneumonia').reduce((a, x) => a + (d.counts[x.id] || 0), 0);
+      const c = el.querySelector('[data-k="rtotal"]'); if (c) c.innerHTML = `Pneumonia X-rays: <b>${fmt(pn)}</b> · healthy: <b>${fmt(tot - pn)}</b> · training ${fmt(trainN(d))}, own test ${fmt(testN(d))}`;
+      const m = el.querySelector('.xl-pane .xl-msg'); if (m) m.remove();
+      if (s.msg) { const r = el.querySelector('.xl-pane > .xl-row:last-of-type'); if (r) r.insertAdjacentHTML('afterend', `<p class="xl-msg xl-msg-err" data-k="msg">${esc(s.msg.text)}</p>`); }
+      if (before !== JSON.stringify(S(s).draft)) { /* draft changed: the old "is ready" line is gone above */ }
+    }
+    function readNums() { el.querySelectorAll('input.xl-num').forEach(t => { const g = meta.groups.find(x => x.id === t.dataset.k.slice(2)); if (g && String(S(s).draft.counts[g.id] || 0) !== t.value && t.value !== '') s = reduce(s, { type: 'count', g: g.id, v: t.value, max: g.n }); }); }
+    el.addEventListener('click', e => { const t = e.target.closest('[data-k]'); if (!t || t.tagName === 'SELECT' || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') return; act(t.dataset.k, t); });
+    el.addEventListener('change', e => {
+      const t = e.target, key = t.dataset && t.dataset.k; if (!key) return;
+      if (key.startsWith('of-') || key.startsWith('gf-')) return go({ type: 'flt', f: key.slice(3), v: t.value });
+      if (key === 'edit') return go({ type: 'edit', v: t.value });
+      if (key === 'gedit') return go({ type: 'gedit', v: t.value });
+      if (key === 'ver') return go({ type: 'useVer', i: Number(t.value) });
+      if (key === 'logShow') return go({ type: 'logShow', v: t.value });
+      if (key.startsWith('n-')) return numInput(t, true);
+    });
+    el.addEventListener('input', e => { const t = e.target, key = t.dataset && t.dataset.k; if (!key) return;
+      if (key.startsWith('n-')) return numInput(t, false);
+      if (key === 'note') { s = reduce(s, { type: 'note', v: t.value }); save();
+        const note = noteOf(s), h = el.querySelector('.xl-notecount'); if (h) h.textContent = `${note.length} of ${NOTE_MAX} characters${note.trim() ? '' : ' · your note is empty'}`;
+        const c = el.querySelector('[data-k="link"]'); if (c) { if ('value' in c && c.tagName === 'INPUT') c.value = shareLink(); else c.textContent = shareLink(); }
+        const b = el.querySelector('[data-k="copy"]'); if (b) b.textContent = s.copied ? 'Copy again' : 'Copy link';
+        const m = el.querySelector('.xl-share .xl-msg'); if (m) m.remove(); } });
+    window.addEventListener('hashchange', () => location.reload());
+    boot().catch(e => { el.innerHTML = `<div class="xl-root"><main class="xl-main"><div class="xl-pane"><h2>The Lab didn't load</h2><p>Check your internet connection and reload the page.</p><pre>${esc(e.message)}</pre></div></main></div>`; });
+  }
+
+  G.XL = { init, reduce, view, mount, pnLow, LOG_MAX, encodeShare, decodeShare, TARGET, TRIES, EDITS, starterRecipe, groupsOf, recipeKey, BASE, BCHECK, HIDDEN_MIX, RULES, bPass, noteOf, pickedTry, trainN, testN, groupKey, oneKey };
+  if (typeof module !== 'undefined' && module.exports) module.exports = G.XL;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>XL.mount(document.getElementById('app'));</script>
+</body>
+</html>
